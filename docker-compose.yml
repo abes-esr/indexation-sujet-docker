@@ -32,29 +32,47 @@ services:
       INDEXATION_SUJET_QDRANT_MIN_VECTORS: ${INDEXATION_SUJET_QDRANT_MIN_VECTORS}
       INDEXATION_SUJET_QDRANT_TEST_LIMIT: ${INDEXATION_SUJET_QDRANT_TEST_LIMIT}
 
-      INDEXATION_SUJET_DOCKER_VOLUME_BIND: ${INDEXATION_SUJET_DOCKER_VOLUME_BIND} 
-
       INDEXATION_SUJET_VECTORIZE_CONCEPTS_OR_CHAINS: ${INDEXATION_SUJET_VECTORIZE_CONCEPTS_OR_CHAINS}      
-      INDEXATION_SUJET_VECTORIZE_AVEC_THESE: ${INDEXATION_SUJET_VECTORIZE_AVEC_THESE} 
+      INDEXATION_SUJET_VECTORIZE_LANGS: ${INDEXATION_SUJET_VECTORIZE_LANGS}
+      INDEXATION_SUJET_VECTORIZE_AVEC_THESE: ${INDEXATION_SUJET_VECTORIZE_AVEC_THESE}
+      INDEXATION_SUJET_VECTORIZE_MAX_PARALLEL: ${INDEXATION_SUJET_VECTORIZE_MAX_PARALLEL:-2}
+      INDEXATION_SUJET_VECTORIZE_THREADS_PER_JOB: ${INDEXATION_SUJET_VECTORIZE_THREADS_PER_JOB:-0}
 
       INDEXATION_SUJET_VECTORISATION_HOST: ${INDEXATION_SUJET_VECTORISATION_HOST}
       INDEXATION_SUJET_VECTORISATION_PORT: ${INDEXATION_SUJET_VECTORISATION_PORT}
-      INDEXATION_SUJET_DOCKER_NETWORK: ${INDEXATION_SUJET_DOCKER_NETWORK}
-      INDEXATION_SUJET_DOCKER_IMAGE_BATCH: ${INDEXATION_SUJET_DOCKER_IMAGE_BATCH}
-      INDEXATION_SUJET_DOCKER_SOCK: ${INDEXATION_SUJET_DOCKER_SOCK}
-      INDEXATION_SUJET_DOCKER_BATCH_USER : ${INDEXATION_SUJET_DOCKER_BATCH_USER}
-      
-      ENABLE_GPU: ${ENABLE_GPU}
+      INDEXATION_SUJET_VECTORISATION_ROOT_PATH: ${INDEXATION_SUJET_VECTORISATION_ROOT_PATH:-}
+
+      #####################
+      ### OpenTelemetry ###
+      #####################
+      # Nom du Container (équivalent à container name)
+      OTEL_SERVICE_NAME: "indexation-sujet-vectorisation"
+      # Environnement (dev, test, prod)
+      OTEL_ENVIRONMENT: "${OTEL_ENVIRONMENT}"
+      # Namespace (équivalent au nom de l'application, commun aux différents conteneurs de l'application)
+      OTEL_NAMESPACE: "${OTEL_NAMESPACE}"
+      # Version (équivalent à image tag)
+      OTEL_VERSION: "${INDEXATION_SUJET_VECTORISATION_VERSION}"
+      # Attributs OpenTelemetry
+      OTEL_RESOURCE_ATTRIBUTES: "service.name=indexation-sujet-vectorisation,deployment.environment=${OTEL_ENVIRONMENT},service.namespace=${OTEL_NAMESPACE},host.name=${HOSTNAME},service.version=${INDEXATION_SUJET_VECTORISATION_VERSION}"
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+      OTEL_METRICS_EXPORTER: ${OTEL_METRICS_EXPORTER}
+      OTEL_LOGS_EXPORTER: ${OTEL_LOGS_EXPORTER}
+      OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER}
+      # Spécifique Python : export des logs du module logging et exclusion du healthcheck des traces
+      OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: "true"
+      OTEL_PYTHON_FASTAPI_EXCLUDED_URLS: "health"
+      HOSTNAME: ${HOSTNAME}
     depends_on:
       - indexation-sujet-qdrant
-    user: root
     ports:
       - ${INDEXATION_SUJET_VECTORISATION_PORT}:${INDEXATION_SUJET_VECTORISATION_PORT}
     volumes: 
       - ./volumes:/app/data
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks :
-      -  ${INDEXATION_SUJET_DOCKER_NETWORK}
+    networks:
+      - default
+      - intern
     labels:
       # pour envoyer les logs dans le puits de log de l'abes
       - "co.elastic.logs/enabled=true"
@@ -76,8 +94,8 @@ services:
         target: /qdrant/config/production.yaml
     volumes:
       - ./volumes/qdrant/storage:/qdrant/storage
-    networks :
-      -  ${INDEXATION_SUJET_DOCKER_NETWORK}
+    networks:
+      - intern
   indexation-sujet-llm:
     image: ollama/ollama:latest
     container_name: indexation-sujet-llm
@@ -90,7 +108,7 @@ services:
     volumes:
       - ./volumes/ollama:/root/.ollama
     networks:
-      -  ${INDEXATION_SUJET_DOCKER_NETWORK}
+      - intern
     deploy:
       resources:
         reservations:
@@ -114,11 +132,38 @@ services:
       INDEXATION_SUJET_QDRANT_PORT: ${INDEXATION_SUJET_QDRANT_PORT}
       INDEXATION_SUJET_API_HTTP_HOST: ${INDEXATION_SUJET_API_HTTP_HOST}
       INDEXATION_SUJET_API_HTTP_PORT: ${INDEXATION_SUJET_API_HTTP_PORT}
+      INDEXATION_SUJET_API_ROOT_PATH: ${INDEXATION_SUJET_API_ROOT_PATH:-}
       INDEXATION_SUJET_CORS_ORIGINS: ${INDEXATION_SUJET_CORS_ORIGINS}
+
+      #####################
+      ### OpenTelemetry ###
+      #####################
+      # Nom du Container (équivalent à container name)
+      OTEL_SERVICE_NAME: "indexation-sujet-api"
+      # Environnement (dev, test, prod)
+      OTEL_ENVIRONMENT: "${OTEL_ENVIRONMENT}"
+      # Namespace (équivalent au nom de l'application, commun aux différents conteneurs de l'application)
+      OTEL_NAMESPACE: "${OTEL_NAMESPACE}"
+      # Version (équivalent à image tag)
+      OTEL_VERSION: "${INDEXATION_SUJET_API_VERSION}"
+      # Attributs OpenTelemetry
+      OTEL_RESOURCE_ATTRIBUTES: "service.name=indexation-sujet-vectorisation,deployment.environment=${OTEL_ENVIRONMENT},service.namespace=${OTEL_NAMESPACE},host.name=${HOSTNAME},service.version=${INDEXATION_SUJET_VECTORISATION_VERSION}"
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+      OTEL_METRICS_EXPORTER: ${OTEL_METRICS_EXPORTER}
+      OTEL_LOGS_EXPORTER: ${OTEL_LOGS_EXPORTER}
+      OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER}
+      # Spécifique Python : export des logs du module logging et exclusion du healthcheck des traces
+      OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: "true"
+      OTEL_PYTHON_FASTAPI_EXCLUDED_URLS: "health"
+      HOSTNAME: ${HOSTNAME}
     ports:
       - ${INDEXATION_SUJET_API_HTTP_PORT}:${INDEXATION_SUJET_API_HTTP_PORT}
     volumes:
       - ./volumes:/app/data:z
+    networks:
+      - default
+      - intern
     depends_on:
       - indexation-sujet-llm
       - indexation-sujet-qdrant
@@ -129,8 +174,6 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
-    networks :
-      -  ${INDEXATION_SUJET_DOCKER_NETWORK}
     labels:
       # pour envoyer les logs dans le puits de log de l'abes
       - "co.elastic.logs/enabled=true"
@@ -146,10 +189,12 @@ configs:
     content: |
       log_level: INFO
 
-networks : 
-  indexation-sujet-network :
-    name : ${INDEXATION_SUJET_DOCKER_NETWORK}
-    external : true
+networks:
+  default:
+    driver: bridge
+
+  intern:
+    internal: true
 
 
       
