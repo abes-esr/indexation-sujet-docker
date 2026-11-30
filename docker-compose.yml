@@ -41,6 +41,29 @@ services:
       INDEXATION_SUJET_VECTORISATION_HOST: ${INDEXATION_SUJET_VECTORISATION_HOST}
       INDEXATION_SUJET_VECTORISATION_PORT: ${INDEXATION_SUJET_VECTORISATION_PORT}
       INDEXATION_SUJET_VECTORISATION_ROOT_PATH: ${INDEXATION_SUJET_VECTORISATION_ROOT_PATH:-}
+
+      #####################
+      ### OpenTelemetry ###
+      #####################
+      # Nom du Container (équivalent à container name)
+      OTEL_SERVICE_NAME: "indexation-sujet-vectorisation"
+      # Environnement (dev, test, prod)
+      OTEL_ENVIRONMENT: "${OTEL_ENVIRONMENT}"
+      # Namespace (équivalent au nom de l'application, commun aux différents conteneurs de l'application)
+      OTEL_NAMESPACE: "${OTEL_NAMESPACE}"
+      # Version (équivalent à image tag)
+      OTEL_VERSION: "${INDEXATION_SUJET_VECTORISATION_VERSION}"
+      # Attributs OpenTelemetry
+      OTEL_RESOURCE_ATTRIBUTES: "service.name=indexation-sujet-vectorisation,deployment.environment=${OTEL_ENVIRONMENT},service.namespace=${OTEL_NAMESPACE},host.name=${HOSTNAME},service.version=${INDEXATION_SUJET_VECTORISATION_VERSION}"
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+      OTEL_METRICS_EXPORTER: ${OTEL_METRICS_EXPORTER}
+      OTEL_LOGS_EXPORTER: ${OTEL_LOGS_EXPORTER}
+      OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER}
+      # Spécifique Python : export des logs du module logging et exclusion du healthcheck des traces
+      OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: "true"
+      OTEL_PYTHON_FASTAPI_EXCLUDED_URLS: "health"
+      HOSTNAME: ${HOSTNAME}
     depends_on:
       - indexation-sujet-qdrant
     ports:
@@ -111,6 +134,29 @@ services:
       INDEXATION_SUJET_API_HTTP_PORT: ${INDEXATION_SUJET_API_HTTP_PORT}
       INDEXATION_SUJET_API_ROOT_PATH: ${INDEXATION_SUJET_API_ROOT_PATH:-}
       INDEXATION_SUJET_CORS_ORIGINS: ${INDEXATION_SUJET_CORS_ORIGINS}
+
+      #####################
+      ### OpenTelemetry ###
+      #####################
+      # Nom du Container (équivalent à container name)
+      OTEL_SERVICE_NAME: "indexation-sujet-api"
+      # Environnement (dev, test, prod)
+      OTEL_ENVIRONMENT: "${OTEL_ENVIRONMENT}"
+      # Namespace (équivalent au nom de l'application, commun aux différents conteneurs de l'application)
+      OTEL_NAMESPACE: "${OTEL_NAMESPACE}"
+      # Version (équivalent à image tag)
+      OTEL_VERSION: "${INDEXATION_SUJET_API_VERSION}"
+      # Attributs OpenTelemetry
+      OTEL_RESOURCE_ATTRIBUTES: "service.name=indexation-sujet-vectorisation,deployment.environment=${OTEL_ENVIRONMENT},service.namespace=${OTEL_NAMESPACE},host.name=${HOSTNAME},service.version=${INDEXATION_SUJET_VECTORISATION_VERSION}"
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+      OTEL_METRICS_EXPORTER: ${OTEL_METRICS_EXPORTER}
+      OTEL_LOGS_EXPORTER: ${OTEL_LOGS_EXPORTER}
+      OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER}
+      # Spécifique Python : export des logs du module logging et exclusion du healthcheck des traces
+      OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: "true"
+      OTEL_PYTHON_FASTAPI_EXCLUDED_URLS: "health"
+      HOSTNAME: ${HOSTNAME}
     ports:
       - ${INDEXATION_SUJET_API_HTTP_PORT}:${INDEXATION_SUJET_API_HTTP_PORT}
     volumes:
