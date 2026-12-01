@@ -199,6 +199,31 @@ labels:
 
 Lorsqu'un développeur pousse son code sur `develop` (pour `test`) ou publie une release sur `main` (pour `prod`), la GitHub Action associée compile et pousse la nouvelle image sur Docker Hub (`abesesr/indexation-sujet`). WUD détecte la modification du digest, télécharge la nouvelle image et relance le conteneur automatiquement sans interruption majeure de service.
 
+### Installation d'un nouveau modèle LLM (Ollama)
+
+Le conteneur `indexation-sujet-llm` est uniquement rattaché au réseau Docker `intern` (`internal: true`) : il n'a volontairement **aucun accès à Internet**, et un `ollama pull` lancé dans ce conteneur échoue (`lookup registry.ollama.ai ... server misbehaving`).
+
+Pour installer un modèle sans ouvrir ce conteneur à Internet, on utilise un conteneur Ollama **temporaire**, qui partage le même volume `volumes/ollama`, télécharge le modèle puis est supprimé. Il ne publie aucun port.
+
+```bash
+cd /opt/pod/indexation-sujet-docker   # là où se trouve volumes/ollama
+
+sudo docker run -d --name ollama-pull \
+  -v "$(pwd)/volumes/ollama:/root/.ollama" \
+  ollama/ollama:latest
+# (ajouter -e HTTPS_PROXY=http://<proxy>:<port> si le serveur sort par un proxy)
+
+# Remplacer llama3.1:8b par le modèle souhaité
+sudo docker exec ollama-pull ollama pull llama3.1:8b
+sudo docker rm -f ollama-pull
+
+# Vérifier que le conteneur principal voit le modèle
+sudo docker exec indexation-sujet-llm ollama list
+```
+
+> Si le modèle n'apparaît pas dans `ollama list`, redémarrer le conteneur : `sudo docker restart indexation-sujet-llm`.
+> Le nom du modèle doit correspondre exactement à la variable `INDEXATION_SUJET_LLM_MODEL` du `.env` (ex. `llama3.1:8b`), sinon l'API reçoit une erreur `404 - model not found`.
+
 ---
 
 ## 7. Procédure de supervision
@@ -334,8 +359,4 @@ Si les volumes Qdrant ou Ollama nécessitent une réinitialisation manuelle cibl
     http://localhost:6333/collections/concepts_allMin_only_mono/snapshots/upload
   ```
 
-- **Téléchargement du modèle LLM** (si `volumes/ollama/` non restauré) :
-  ```bash
-  docker compose up -d indexation-sujet-llm
-  docker compose exec indexation-sujet-llm ollama pull llama3.1
-  ```
+- **Téléchargement du modèle LLM** (si `volumes/ollama/` non restauré) : le conteneur `indexation-sujet-llm` n'ayant pas accès à Internet, suivre la procédure [Installation d'un nouveau modèle LLM (Ollama)](#installation-dun-nouveau-modèle-llm-ollama) avec le modèle `llama3.1:8b`.
