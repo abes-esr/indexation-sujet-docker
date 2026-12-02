@@ -354,9 +354,9 @@ Si les volumes Qdrant ou Ollama nécessitent une réinitialisation manuelle cibl
 - **Restauration d'une collection Qdrant par snapshot API** (si restauration d'un export `.snapshot` isolé) :
 
   ```bash
-  # Exemple avec la collection concepts_allMin_only_mono :
-  curl -X POST -F "snapshot=@/opt/pod/indexation-sujet-docker/volumes/qdrant/snapshots/concepts_allMin_only_mono.snapshot" \
-    http://localhost:6333/collections/concepts_allMin_only_mono/snapshots/upload
+  # Exemple avec la collection concepts_allMin_fr_only_mono :
+  curl -X POST -F "snapshot=@/opt/pod/indexation-sujet-docker/volumes/qdrant/snapshots/concepts_allMin_fr_only_mono.snapshot" \
+    http://localhost:6333/collections/concepts_allMin_fr_only_mono/snapshots/upload
   ```
 
 - **Téléchargement du modèle LLM** (si `volumes/ollama/` non restauré) : le conteneur `indexation-sujet-llm` n'ayant pas accès à Internet, suivre la procédure [Installation d'un nouveau modèle LLM (Ollama)](#installation-dun-nouveau-modèle-llm-ollama) avec le modèle `llama3.1:8b`.
