@@ -64,6 +64,15 @@ services:
       OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: "true"
       OTEL_PYTHON_FASTAPI_EXCLUDED_URLS: "health"
       HOSTNAME: ${HOSTNAME}
+
+      ####################
+      ### HuggingFace  ###
+      ####################
+      # Téléchargement HTTP classique : le protocole Xet (hf-xet, *.xethub.hf.co) bloque
+      # indéfiniment le téléchargement des poids depuis le réseau Abes (incident du 04/12/2026)
+      HF_HUB_DISABLE_XET: "1"
+      # Cache des modèles dans le volume persistant : pas de re-téléchargement (~3 Go) à chaque redémarrage
+      HF_HOME: /app/data/hf-cache
     depends_on:
       - indexation-sujet-qdrant
     ports:
@@ -157,6 +166,15 @@ services:
       OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED: "true"
       OTEL_PYTHON_FASTAPI_EXCLUDED_URLS: "health"
       HOSTNAME: ${HOSTNAME}
+
+      ####################
+      ### HuggingFace  ###
+      ####################
+      # Téléchargement HTTP classique : le protocole Xet (hf-xet, *.xethub.hf.co) bloque
+      # indéfiniment le téléchargement des poids depuis le réseau Abes (incident du 04/12/2026)
+      HF_HUB_DISABLE_XET: "1"
+      # Cache des modèles dans le volume persistant : pas de re-téléchargement (~3 Go) à chaque redémarrage
+      HF_HOME: /app/data/hf-cache
     ports:
       - ${INDEXATION_SUJET_API_HTTP_PORT}:${INDEXATION_SUJET_API_HTTP_PORT}
     volumes:

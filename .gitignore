@@ -13,3 +13,4 @@ volumes/history/**
 volumes/ollama/**
 !volumes/ollama/.gitkeep
 .idea
+volumes/hf-cache/**
