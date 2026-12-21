@@ -26,7 +26,6 @@ services:
               count: all
               capabilities: [gpu]
     environment:
-     # TODO verif llm necessaire ou non pour  la vectorisation 
       INDEXATION_SUJET_QDRANT_HOST: ${INDEXATION_SUJET_QDRANT_HOST}
       INDEXATION_SUJET_QDRANT_PORT: ${INDEXATION_SUJET_QDRANT_PORT}
       INDEXATION_SUJET_QDRANT_MIN_VECTORS: ${INDEXATION_SUJET_QDRANT_MIN_VECTORS}
@@ -117,7 +116,11 @@ services:
     volumes:
       - ./volumes/ollama:/root/.ollama
     networks:
+      - default
       - intern
+    environment:
+      INDEXATION_SUJET_OLLAMA_NUM_PARALLEL: ${INDEXATION_SUJET_OLLAMA_NUM_PARALLEL}
+      INDEXATION_SUJET_OLLAMA_MAX_LOADED_MODELS: ${INDEXATION_SUJET_OLLAMA_MAX_LOADED_MODELS}
     deploy:
       resources:
         reservations:
