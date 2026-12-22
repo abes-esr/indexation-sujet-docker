@@ -123,10 +123,16 @@ services:
       - default
       - intern
     environment:
-      INDEXATION_SUJET_OLLAMA_NUM_PARALLEL: ${INDEXATION_SUJET_OLLAMA_NUM_PARALLEL}
-      INDEXATION_SUJET_OLLAMA_MAX_LOADED_MODELS: ${INDEXATION_SUJET_OLLAMA_MAX_LOADED_MODELS}
-      OLLAMA_ABES_BASE_MODEL: ${OLLAMA_ABES_BASE_MODEL:-muse-glimmer-1.5}
-      OLLAMA_ABES_MODEL: ${OLLAMA_ABES_MODEL:-muse-glimmer-1.5-abes}
+      # Variables natives Ollama (mappées depuis le .env pour être réellement prises en compte)
+      OLLAMA_NUM_PARALLEL: ${INDEXATION_SUJET_OLLAMA_NUM_PARALLEL:-6}
+      OLLAMA_MAX_LOADED_MODELS: ${INDEXATION_SUJET_OLLAMA_MAX_LOADED_MODELS:-1}
+      # Fenêtre de contexte commune (évite les rechargements modèle entre utilisateurs)
+      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-32768}
+      # Optimisation VRAM du KV-cache (divise ~par 2 la mémoire de contexte)
+      OLLAMA_FLASH_ATTENTION: ${OLLAMA_FLASH_ATTENTION:-1}
+      OLLAMA_KV_CACHE_TYPE: ${OLLAMA_KV_CACHE_TYPE:-q8_0}
+      OLLAMA_ABES_BASE_MODEL: ${OLLAMA_ABES_BASE_MODEL:-ministral-3:14b}
+      OLLAMA_ABES_MODEL: ${OLLAMA_ABES_MODEL:-ministral-3-14b-abes}
       OLLAMA_ABES_AUTO_PULL: ${OLLAMA_ABES_AUTO_PULL:-false}
     deploy:
       resources:

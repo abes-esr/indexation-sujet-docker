@@ -6,9 +6,10 @@
 
 set -eu
 
-BASE_MODEL="${OLLAMA_ABES_BASE_MODEL:-muse-glimmer-1.5}"
-TARGET_MODEL="${OLLAMA_ABES_MODEL:-muse-glimmer-1.5-abes}"
+BASE_MODEL="${OLLAMA_ABES_BASE_MODEL:-ministral-3:14b}"
+TARGET_MODEL="${OLLAMA_ABES_MODEL:-ministral-3-14b-abes}"
 AUTO_PULL="${OLLAMA_ABES_AUTO_PULL:-false}"
+CONTEXT_LENGTH="${OLLAMA_CONTEXT_LENGTH:-32768}"
 MODELFILE_SRC="/etc/ollama/Modelfile.abes-dev"
 MODELFILE_TMP="/tmp/Modelfile.abes-dev.generated"
 
@@ -63,8 +64,10 @@ sync_abes_model() {
     fi
   fi
 
-  # Remplace la directive FROM par le modèle de base configuré par variable d'environnement.
-  sed "s|^FROM .*|FROM ${BASE_MODEL}|" "$MODELFILE_SRC" > "$MODELFILE_TMP"
+  # Remplace la directive FROM et num_ctx par les valeurs configurées en environnement.
+  sed -e "s|^FROM .*|FROM ${BASE_MODEL}|" \
+      -e "s|^PARAMETER num_ctx .*|PARAMETER num_ctx ${CONTEXT_LENGTH}|" \
+      "$MODELFILE_SRC" > "$MODELFILE_TMP"
 
   echo "[ollama-entrypoint] Application des consignes Abes : création/mise à jour de '$TARGET_MODEL' depuis '$BASE_MODEL'..."
   if ollama create "$TARGET_MODEL" -f "$MODELFILE_TMP"; then
