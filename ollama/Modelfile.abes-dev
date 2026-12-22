@@ -6,7 +6,7 @@
 FROM qwen4:35b-a3b
 
 # Fenêtre de contexte par défaut (surchargée par OLLAMA_CONTEXT_LENGTH via entrypoint.sh)
-PARAMETER num_ctx 32768
+PARAMETER num_ctx 98304
 # Température basse recommandée pour le code, l'infra et le tool calling (Cline)
 PARAMETER temperature 0.15
 
