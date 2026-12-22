@@ -224,6 +224,17 @@ sudo docker exec indexation-sujet-llm ollama list
 > Si le modèle n'apparaît pas dans `ollama list`, redémarrer le conteneur : `sudo docker restart indexation-sujet-llm`.
 > Le nom du modèle doit correspondre exactement à la variable `INDEXATION_SUJET_LLM_MODEL` du `.env` (ex. `llama3.1:8b`), sinon l'API reçoit une erreur `404 - model not found`.
 
+### Modèle dédié « Politique de développement Abes » (`muse-glimmer-1.5-abes`)
+
+Le conteneur `indexation-sujet-llm` embarque un point d'entrée personnalisé ([`ollama/entrypoint.sh`](./ollama/entrypoint.sh)) qui crée ou met à jour automatiquement un modèle dédié (`OLLAMA_ABES_MODEL`, par défaut `muse-glimmer-1.5-abes`) à partir du modèle de base `OLLAMA_ABES_BASE_MODEL` (par défaut `muse-glimmer-1.5`) et du fichier [`ollama/Modelfile.abes-dev`](./ollama/Modelfile.abes-dev).
+
+- **Isolation** : `indexation-sujet-api` continue d'utiliser son propre modèle (`INDEXATION_SUJET_LLM_MODEL`, ex. `llama3.1:8b`) sans être impacté.
+- **Consignes Abes & renderer natif** : les règles issues de la [politique de développement de l'Abes](https://politique-informatique.abes.fr/docs/dev/) et des dépôts `abes-esr` sont définies via `SYSTEM` afin de préserver le renderer/parser natif `glimmer-1.5` d'Ollama (raisonnement/thinking, appels d'outils et multimodalité).
+- **Mise à jour permanente** :
+  - Au build : `docker compose build indexation-sujet-llm && docker compose up -d indexation-sujet-llm`
+  - Après modification de `ollama/Modelfile.abes-dev` : un simple `docker compose restart indexation-sujet-llm` suffit (le fichier étant monté en lecture seule dans `/etc/ollama/Modelfile.abes-dev`).
+  - Si `muse-glimmer-1.5` n'est pas encore présent dans `volumes/ollama`, le démarrage d'Ollama n'est pas bloqué (un avertissement est loggué). Il suffit de puller `muse-glimmer-1.5` puis de relancer le conteneur.
+
 ---
 
 ## 7. Procédure de supervision
