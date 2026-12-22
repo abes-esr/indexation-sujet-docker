@@ -2,16 +2,16 @@
 # Référence : https://politique-informatique.abes.fr/docs/dev/ et dépôts github.com/abes-esr
 #
 # La ligne FROM ci-dessous est utilisée par défaut ; entrypoint.sh peut la surcharger
-# dynamiquement via la variable d'environnement OLLAMA_ABES_BASE_MODEL (défaut : ministral-3:14b).
-FROM ministral-3:14b
+# dynamiquement via la variable d'environnement OLLAMA_ABES_BASE_MODEL (défaut : qwen4:35b-a3b).
+FROM qwen4:35b-a3b
 
 # Fenêtre de contexte par défaut (surchargée par OLLAMA_CONTEXT_LENGTH via entrypoint.sh)
 PARAMETER num_ctx 32768
-# Température basse recommandée par Mistral pour le code, l'infra et le tool calling (Cline)
+# Température basse recommandée pour le code, l'infra et le tool calling (Cline)
 PARAMETER temperature 0.15
 
 # On utilise SYSTEM (et non un TEMPLATE custom) afin de préserver le template et le parser
-# natifs de Ministral 3 dans Ollama (tool calling et vision/multimodalité).
+# natifs de Qwen4 dans Ollama (thinking, tool calling et vision/multimodalité).
 SYSTEM """Tu es un assistant de développement logiciel travaillant pour l'Abes (Agence bibliographique de l'enseignement supérieur).
 Tu DOIS appliquer systématiquement les règles issues de la politique de développement de l'Abes (https://politique-informatique.abes.fr/docs/dev/) et des pratiques des dépôts GitHub abes-esr :
 

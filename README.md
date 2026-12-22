@@ -224,17 +224,18 @@ sudo docker exec indexation-sujet-llm ollama list
 > Si le modèle n'apparaît pas dans `ollama list`, redémarrer le conteneur : `sudo docker restart indexation-sujet-llm`.
 > Le nom du modèle doit correspondre exactement à la variable `INDEXATION_SUJET_LLM_MODEL` du `.env` (ex. `llama3.1:8b`), sinon l'API reçoit une erreur `404 - model not found`.
 
-### Modèle dédié « Politique de développement Abes » (`ministral-3-14b-abes`)
 
-Le conteneur `indexation-sujet-llm` embarque un point d'entrée personnalisé ([`ollama/entrypoint.sh`](./ollama/entrypoint.sh)) qui crée ou met à jour automatiquement un modèle dédié (`OLLAMA_ABES_MODEL`, par défaut `ministral-3-14b-abes`) à partir du modèle de base `OLLAMA_ABES_BASE_MODEL` (par défaut `ministral-3:14b`) et du fichier [`ollama/Modelfile.abes-dev`](./ollama/Modelfile.abes-dev).
+### Modèle dédié « Politique de développement Abes » (`qwen4-35b-a3b-abes`)
+
+Le conteneur `indexation-sujet-llm` embarque un point d'entrée personnalisé ([`ollama/entrypoint.sh`](./ollama/entrypoint.sh)) qui crée ou met à jour automatiquement un modèle dédié (`OLLAMA_ABES_MODEL`, par défaut `qwen4-35b-a3b-abes`) à partir du modèle de base `OLLAMA_ABES_BASE_MODEL` (par défaut `qwen4:35b-a3b`) et du fichier [`ollama/Modelfile.abes-dev`](./ollama/Modelfile.abes-dev).
 
 - **Isolation** : `indexation-sujet-api` continue d'utiliser son propre modèle (`INDEXATION_SUJET_LLM_MODEL`, ex. `llama3.1:8b`) sans être impacté.
-- **Consignes Abes & template natif** : les règles issues de la [politique de développement de l'Abes](https://politique-informatique.abes.fr/docs/dev/) et des dépôts `abes-esr` sont définies via `SYSTEM` afin de préserver le template/parser natif de Ministral 3 dans Ollama (tool calling et vision/multimodalité).
-- **Gestion du contexte (`num_ctx`) & parallélisme** : configuré pour une Tesla V100 32 Go avec `OLLAMA_NUM_PARALLEL=6`, `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_CONTEXT_LENGTH=32768`, `OLLAMA_FLASH_ATTENTION=1` et `OLLAMA_KV_CACHE_TYPE=q8_0`. Dans **Cline**, configurer la même taille de contexte (`32768`).
+- **Consignes Abes & template natif** : les règles issues de la [politique de développement de l'Abes](https://politique-informatique.abes.fr/docs/dev/) et des dépôts `abes-esr` sont définies via `SYSTEM` afin de préserver le template/parser natif de Qwen4 dans Ollama (thinking, tool calling et vision/multimodalité).
+- **Gestion du contexte (`num_ctx`) & parallélisme** : configuré pour une Tesla V100 32 Go avec `OLLAMA_NUM_PARALLEL=2`, `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_CONTEXT_LENGTH=32768`, `OLLAMA_FLASH_ATTENTION=1` et `OLLAMA_KV_CACHE_TYPE=q8_0`. Dans **Cline**, configurer la même taille de contexte (`32768`).
 - **Mise à jour permanente** :
   - Au build : `docker compose build indexation-sujet-llm && docker compose up -d indexation-sujet-llm`
   - Après modification de `ollama/Modelfile.abes-dev` : un simple `docker compose restart indexation-sujet-llm` suffit (le fichier étant monté en lecture seule dans `/etc/ollama/Modelfile.abes-dev`).
-  - Si `ministral-3:14b` n'est pas encore présent dans `volumes/ollama`, le démarrage d'Ollama n'est pas bloqué (un avertissement est loggué). Il suffit de puller `ministral-3:14b` puis de relancer le conteneur.
+  - Si `qwen4:35b-a3b` n'est pas encore présent dans `volumes/ollama`, le démarrage d'Ollama n'est pas bloqué (un avertissement est loggué). Il suffit de puller `qwen4:35b-a3b` puis de relancer le conteneur.
 
 ---
 
