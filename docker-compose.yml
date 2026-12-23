@@ -124,15 +124,13 @@ services:
       - intern
     environment:
       # Variables natives Ollama (mappées depuis le .env pour être réellement prises en compte)
-      OLLAMA_NUM_PARALLEL: ${INDEXATION_SUJET_OLLAMA_NUM_PARALLEL:-4}
+      OLLAMA_NUM_PARALLEL: ${INDEXATION_SUJET_OLLAMA_NUM_PARALLEL:-32}
       OLLAMA_MAX_LOADED_MODELS: ${INDEXATION_SUJET_OLLAMA_MAX_LOADED_MODELS:-1}
-      # Fenêtre de contexte commune (évite les rechargements modèle entre utilisateurs)
-      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-98304}
-      # Optimisation VRAM du KV-cache (q4_0 validé sur V100S 32 Go pour tenir 4x96k en 100 % GPU)
+      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-2048}
       OLLAMA_FLASH_ATTENTION: ${OLLAMA_FLASH_ATTENTION:-1}
       OLLAMA_KV_CACHE_TYPE: ${OLLAMA_KV_CACHE_TYPE:-q4_0}
-      OLLAMA_ABES_BASE_MODEL: ${OLLAMA_ABES_BASE_MODEL:-qwen3:4b}
-      OLLAMA_ABES_MODEL: ${OLLAMA_ABES_MODEL:-qwen3-4b-abes}
+      OLLAMA_ABES_BASE_MODEL: ${OLLAMA_ABES_BASE_MODEL:-ministral-3:8b}
+      OLLAMA_ABES_MODEL: ${OLLAMA_ABES_MODEL:-ministral-3-8b-abes}
       OLLAMA_ABES_AUTO_PULL: ${OLLAMA_ABES_AUTO_PULL:-false}
     deploy:
       resources:
@@ -172,7 +170,7 @@ services:
       # Version (équivalent à image tag)
       OTEL_VERSION: "${INDEXATION_SUJET_API_VERSION}"
       # Attributs OpenTelemetry
-      OTEL_RESOURCE_ATTRIBUTES: "service.name=indexation-sujet-vectorisation,deployment.environment=${OTEL_ENVIRONMENT},service.namespace=${OTEL_NAMESPACE},host.name=${HOSTNAME},service.version=${INDEXATION_SUJET_VECTORISATION_VERSION}"
+      OTEL_RESOURCE_ATTRIBUTES: "service.name=indexation-sujet-api,deployment.environment=${OTEL_ENVIRONMENT},service.namespace=${OTEL_NAMESPACE},host.name=${HOSTNAME},service.version=${INDEXATION_SUJET_API_VERSION}"
       OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
       OTEL_METRICS_EXPORTER: ${OTEL_METRICS_EXPORTER}
