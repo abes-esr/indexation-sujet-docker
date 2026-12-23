@@ -2,13 +2,13 @@
 # Référence : https://politique-informatique.abes.fr/docs/dev/ et dépôts github.com/abes-esr
 #
 # La ligne FROM ci-dessous est utilisée par défaut ; entrypoint.sh peut la surcharger
-# dynamiquement via la variable d'environnement OLLAMA_ABES_BASE_MODEL (défaut : qwen4:35b-a3b).
-FROM qwen4:35b-a3b
+# dynamiquement via la variable d'environnement OLLAMA_ABES_BASE_MODEL (défaut : qwen3:4b).
+FROM qwen3:4b
 
 # Fenêtre de contexte par défaut (surchargée par OLLAMA_CONTEXT_LENGTH via entrypoint.sh)
-PARAMETER num_ctx 98304
-# Température basse recommandée pour le code, l'infra et le tool calling (Cline)
-PARAMETER temperature 0.15
+PARAMETER num_ctx 4096
+# Température basse pour la classification sémantique (filtrage de mots-clés)
+PARAMETER temperature 0.1
 
 # On utilise SYSTEM (et non un TEMPLATE custom) afin de préserver le template et le parser
 # natifs de Qwen4 dans Ollama (thinking, tool calling et vision/multimodalité).

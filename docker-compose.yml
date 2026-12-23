@@ -131,8 +131,8 @@ services:
       # Optimisation VRAM du KV-cache (q4_0 validé sur V100S 32 Go pour tenir 4x96k en 100 % GPU)
       OLLAMA_FLASH_ATTENTION: ${OLLAMA_FLASH_ATTENTION:-1}
       OLLAMA_KV_CACHE_TYPE: ${OLLAMA_KV_CACHE_TYPE:-q4_0}
-      OLLAMA_ABES_BASE_MODEL: ${OLLAMA_ABES_BASE_MODEL:-qwen4:35b-a3b}
-      OLLAMA_ABES_MODEL: ${OLLAMA_ABES_MODEL:-qwen4-35b-a3b-abes}
+      OLLAMA_ABES_BASE_MODEL: ${OLLAMA_ABES_BASE_MODEL:-qwen3:4b}
+      OLLAMA_ABES_MODEL: ${OLLAMA_ABES_MODEL:-qwen3-4b-abes}
       OLLAMA_ABES_AUTO_PULL: ${OLLAMA_ABES_AUTO_PULL:-false}
     deploy:
       resources:
